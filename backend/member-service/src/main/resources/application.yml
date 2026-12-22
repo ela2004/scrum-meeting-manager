@@ -1,0 +1,16 @@
+server:
+  port: 8082
+grpc:
+  server:
+    port: 9091
+    reflection-service-enabled: true   # permet de tester avec grpcurl
+spring:
+  application:
+    name: member-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5434}/member_db
+    username: scrum
+    password: scrum
+  jpa:
+    hibernate:
+      ddl-auto: update
