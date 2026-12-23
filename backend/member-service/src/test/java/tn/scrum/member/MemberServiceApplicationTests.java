@@ -1,4 +1,4 @@
-package com.scrum.member_service;
+package tn.scrum.member;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
