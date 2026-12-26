@@ -8,5 +8,6 @@ import java.util.Optional;
 
 public interface ContributionRepository extends JpaRepository<Contribution, Long> {
     Optional<Contribution> findByMeetingIdAndMemberId(Long meetingId, Long memberId);
+
     List<Contribution> findByMeetingId(Long meetingId);
 }

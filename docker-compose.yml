@@ -5,7 +5,8 @@ services:
       POSTGRES_DB: meeting_db
       POSTGRES_USER: scrum
       POSTGRES_PASSWORD: scrum
-    ports: ["5433:5432"]
+    ports:
+      - "5433:5432"
     volumes:
       - meeting-db-data:/var/lib/postgresql/data
 
@@ -15,7 +16,8 @@ services:
       POSTGRES_DB: member_db
       POSTGRES_USER: scrum
       POSTGRES_PASSWORD: scrum
-    ports: ["5434:5432"]
+    ports:
+      - "5434:5432"
     volumes:
       - member-db-data:/var/lib/postgresql/data
 
@@ -25,13 +27,15 @@ services:
       POSTGRES_DB: notification_db
       POSTGRES_USER: scrum
       POSTGRES_PASSWORD: scrum
-    ports: ["5435:5432"]
+    ports:
+      - "5435:5432"
     volumes:
       - notification-db-data:/var/lib/postgresql/data
 
   kafka:
     image: apache/kafka:3.8.0
-    ports: ["9092:9092"]
+    ports:
+      - "9092:9092"
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -44,6 +48,46 @@ services:
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+
+  meeting-service:
+    build: ./backend/meeting-service
+    ports:
+      - "8181:8181"
+    environment:
+      DB_HOST: meeting-db
+      DB_PORT: 5432
+      KAFKA_SERVERS: kafka:19092
+      MEMBER_SERVICE_ADDRESS: static://member-service:9091
+    depends_on:
+      - meeting-db
+      - kafka
+      - member-service
+    restart: on-failure
+
+  member-service:
+    build: ./backend/member-service
+    ports:
+      - "8082:8082"
+      - "9091:9091"
+    environment:
+      DB_HOST: member-db
+      DB_PORT: 5432
+    depends_on:
+      - member-db
+    restart: on-failure
+
+  notification-service:
+    build: ./backend/notification-service
+    ports:
+      - "8083:8083"
+    environment:
+      DB_HOST: notification-db
+      DB_PORT: 5432
+      KAFKA_SERVERS: kafka:19092
+    depends_on:
+      - notification-db
+      - kafka
+    restart: on-failure
 
 volumes:
   meeting-db-data:

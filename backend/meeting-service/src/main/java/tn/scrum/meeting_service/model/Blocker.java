@@ -6,14 +6,20 @@ import java.time.LocalDateTime;
 
 @Entity
 public class Blocker {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "meeting_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "meeting_id")
     private Meeting meeting;
     private Long memberId;
     private String memberName;
-    @Column(length = 2000) private String description;
+    @Column(length = 2000)
+    private String description;
     private LocalDateTime reportedAt;
+
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean fromContribution;
 
     public Long getId() {
         return id;
@@ -61,5 +67,13 @@ public class Blocker {
 
     public void setReportedAt(LocalDateTime reportedAt) {
         this.reportedAt = reportedAt;
+    }
+
+    public boolean isFromContribution() {
+        return fromContribution;
+    }
+
+    public void setFromContribution(boolean fromContribution) {
+        this.fromContribution = fromContribution;
     }
 }
